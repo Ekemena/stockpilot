@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StockPilot — Hospitality Inventory, POS &amp; Reservations Platform</title>
+<meta name="description" content="StockPilot is the back-of-house ledger for hotels, bars, and restaurants — one system tracking stock from the storeroom to the till to the guest folio, with an audit trail for every unit that moves." />
+<link rel="canonical" href="https://softglobal.github.io/stockpilot/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="StockPilot" />
+<meta property="og:title" content="StockPilot — Hospitality Inventory, POS &amp; Reservations Platform" />
+<meta property="og:description" content="One system for hotels, bars, and restaurants: inventory, purchase orders, POS, transfers, and reservations, all sharing one audit trail." />
+<meta property="og:url" content="https://softglobal.github.io/stockpilot/" />
+
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="StockPilot — Hospitality Inventory, POS &amp; Reservations Platform" />
+<meta name="twitter:description" content="One system for hotels, bars, and restaurants: inventory, purchase orders, POS, transfers, and reservations, all sharing one audit trail." />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%97%86%3C/text%3E%3C/svg%3E" />
+
+<style>
+  :root {
+    --ink: #142420;
+    --ink-soft: #3d4a42;
+    --paper: #eef1e6;
+    --paper-dim: #e2e6d8;
+    --brass: #9c6f28;
+    --brass-strong: #7d5a1f;
+    --sage: #4f6b52;
+    --wine: #7a3430;
+    --rule: rgba(20, 36, 32, 0.14);
+    --shadow: rgba(20, 36, 32, 0.10);
+    --radius: 3px;
+  }
+
+  :root[data-theme="dark"] {
+    --ink: #eef1e6;
+    --ink-soft: #b9c2b7;
+    --paper: #101c19;
+    --paper-dim: #16241f;
+    --brass: #d9a54c;
+    --brass-strong: #e8bd6e;
+    --sage: #86ab89;
+    --wine: #d17a71;
+    --rule: rgba(238, 241, 230, 0.14);
+    --shadow: rgba(0, 0, 0, 0.35);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #eef1e6;
+      --ink-soft: #b9c2b7;
+      --paper: #101c19;
+      --paper-dim: #16241f;
+      --brass: #d9a54c;
+      --brass-strong: #e8bd6e;
+      --sage: #86ab89;
+      --wine: #d17a71;
+      --rule: rgba(238, 241, 230, 0.14);
+      --shadow: rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  .mono {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  a { color: inherit; }
+
+  .eyebrow {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brass-strong);
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 4vw, 48px);
+  }
+
+  header.site {
+    border-bottom: 1px solid var(--rule);
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    z-index: 10;
+  }
+
+  .site nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px clamp(20px, 4vw, 48px);
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .brand .mark {
+    color: var(--brass);
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .navlinks {
+    display: flex;
+    gap: clamp(16px, 3vw, 32px);
+    font-size: 0.86rem;
+  }
+
+  .navlinks a { text-decoration: none; opacity: 0.82; }
+  .navlinks a:hover { opacity: 1; }
+  .navlinks a:focus-visible, .cta:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 640px) {
+    .navlinks { display: none; }
+  }
+
+  .hero {
+    padding: clamp(56px, 9vw, 108px) 0 clamp(40px, 6vw, 64px);
+  }
+
+  .hero .eyebrow { margin-bottom: 18px; }
+
+  h1.headline {
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-size: clamp(2.3rem, 5.6vw, 3.85rem);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    margin: 0 0 22px;
+    max-width: 15ch;
+    text-wrap: balance;
+  }
+
+  h1.headline em {
+    font-style: italic;
+    color: var(--brass-strong);
+  }
+
+  .sub {
+    font-size: clamp(1.02rem, 1.6vw, 1.2rem);
+    color: var(--ink-soft);
+    max-width: 46ch;
+    line-height: 1.6;
+    margin: 0 0 34px;
+  }
+
+  .cta-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: clamp(48px, 7vw, 76px);
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border-radius: var(--radius);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .cta.primary {
+    background: var(--brass);
+    color: #17140a;
+  }
+
+  .cta.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px var(--shadow); }
+
+  .cta.ghost {
+    border-color: var(--rule);
+    color: var(--ink);
+  }
+  .cta.ghost:hover { border-color: var(--brass); }
+
+  .ledger {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-dim);
+    overflow: hidden;
+  }
+
+  .ledger-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .ledger-head .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+    margin-right: 8px;
+    box-shadow: 0 0 0 3px rgba(79, 107, 82, 0.2);
+  }
+
+  .ledger-body {
+    overflow: hidden;
+    height: 234px;
+    position: relative;
+  }
+
+  .ledger-body::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 48px;
+    background: linear-gradient(to bottom, transparent, var(--paper-dim));
+    pointer-events: none;
+  }
+
+  .ledger-track {
+    animation: scrollLedger 16s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ledger-track { animation: none; }
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 90px 1fr auto 78px;
+    gap: 14px;
+    align-items: baseline;
+    padding: 9px 18px;
+    font-size: 0.82rem;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .row .t { color: var(--ink-soft); }
+  .row .item { color: var(--ink); }
+  .row .path { color: var(--ink-soft); }
+  .row .qty { text-align: right; }
+  .row .qty.out { color: var(--wine); }
+  .row .qty.in { color: var(--sage); }
+
+  @keyframes scrollLedger {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
+  }
+
+  @media (max-width: 640px) {
+    .row { grid-template-columns: 66px 1fr 60px; }
+    .row .path { display: none; }
+  }
+
+  section { padding: clamp(56px, 8vw, 92px) 0; }
+  section + section { border-top: 1px solid var(--rule); }
+
+  .section-head { margin-bottom: clamp(32px, 5vw, 52px); max-width: 62ch; }
+  .section-head .eyebrow { margin-bottom: 14px; }
+  h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .section-head p { color: var(--ink-soft); line-height: 1.6; margin: 0; font-size: 1rem; }
+
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .tier {
+    padding: 26px 22px;
+    border-right: 1px solid var(--rule);
+    position: relative;
+  }
+  .tier:last-child { border-right: none; }
+
+  .tier .eyebrow { color: var(--sage); }
+  .tier h3 {
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    margin: 10px 0 8px;
+  }
+  .tier p { color: var(--ink-soft); font-size: 0.88rem; line-height: 1.55; margin: 0; }
+
+  .tier::after {
+    content: "→";
+    position: absolute;
+    right: -13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--brass);
+    font-size: 1.1rem;
+    z-index: 2;
+  }
+  .tier:last-child::after { content: none; }
+
+  @media (max-width: 720px) {
+    .tiers { grid-template-columns: 1fr; }
+    .tier { border-right: none; border-bottom: 1px solid var(--rule); }
+    .tier:last-child { border-bottom: none; }
+    .tier::after { content: "↓"; right: 50%; bottom: -13px; top: auto; transform: translateX(50%); }
+  }
+
+  .modgrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .modcard {
+    background: var(--paper);
+    padding: 22px;
+    min-height: 148px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .modcard .no {
+    font-family: ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: var(--brass-strong);
+    letter-spacing: 0.06em;
+  }
+
+  .modcard h3 {
+    font-family: Georgia, serif;
+    font-size: 1.02rem;
+    margin: 0;
+  }
+
+  .modcard p {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  @media (max-width: 860px) {
+    .modgrid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .modgrid { grid-template-columns: 1fr; }
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+
+  .metric .num {
+    font-family: ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.8rem, 3.4vw, 2.4rem);
+    color: var(--brass-strong);
+    line-height: 1;
+  }
+
+  .metric .label {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+
+  @media (max-width: 720px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .benefits {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 36px 48px;
+  }
+
+  .benefit {
+    padding-left: 18px;
+    border-left: 2px solid var(--rule);
+  }
+  .benefit h3 {
+    font-family: Georgia, serif;
+    font-size: 1.08rem;
+    margin: 0 0 8px;
+  }
+  .benefit p {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  @media (max-width: 720px) {
+    .benefits { grid-template-columns: 1fr; }
+  }
+
+  .ctaband {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius);
+    padding: clamp(36px, 6vw, 56px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  :root[data-theme="dark"] .ctaband {
+    background: var(--paper-dim);
+    border: 1px solid var(--rule);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .ctaband { background: var(--paper-dim); border: 1px solid var(--rule); }
+  }
+
+  .ctaband h2 { color: var(--paper); margin: 0 0 8px; max-width: 22ch; }
+  .ctaband p { color: rgba(238, 241, 230, 0.72); margin: 0; max-width: 38ch; font-size: 0.94rem; }
+  :root[data-theme="dark"] .ctaband p { color: rgba(238, 241, 230, 0.72); }
+  .ctaband .cta.primary { background: var(--brass); }
+
+  footer {
+    padding: 32px 0 48px;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <nav>
+    <div class="brand"><span class="mark">◆</span>StockPilot</div>
+    <div class="navlinks">
+      <a href="#modules">Modules</a>
+      <a href="#tiers">How it works</a>
+      <a href="#why">Why StockPilot</a>
+      <a href="#contact">Talk to us</a>
+    </div>
+    <a class="cta ghost" href="#contact" style="padding:9px 18px;font-size:0.82rem;">Book a walkthrough</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Operations platform · Hospitality</div>
+    <h1 class="headline">Every bottle, room, and receipt <em>accounted for.</em></h1>
+    <p class="sub">StockPilot is the back-of-house ledger for hotels, bars, and restaurants — one system tracking stock from the storeroom to the till to the guest folio, with an audit trail for every unit that moves.</p>
+    <div class="cta-row">
+      <a class="cta primary" href="#contact">Book a walkthrough</a>
+      <a class="cta ghost" href="#modules">See what's inside →</a>
+    </div>
+
+    <div class="ledger">
+      <div class="ledger-head">
+        <span><span class="dot"></span>Live movement ledger</span>
+        <span class="mono">MAIN BAR &amp; LOUNGE</span>
+      </div>
+      <div class="ledger-body">
+        <div class="ledger-track mono" id="ledgerTrack"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tiers">
+    <div class="section-head">
+      <div class="eyebrow">How it works</div>
+      <h2>Stock flows through three tiers, never in the dark</h2>
+      <p>Every item is accountable from the moment it arrives to the moment it's sold or consumed — allocated to a department, assigned to a staff member, and logged at each step.</p>
+    </div>
+    <div class="tiers">
+      <div class="tier">
+        <div class="eyebrow">Tier 1</div>
+        <h3>Branch</h3>
+        <p>Central stock per property or outlet — the storeroom of record, replenished by purchase orders and goods receipts.</p>
+      </div>
+      <div class="tier">
+        <div class="eyebrow">Tier 2</div>
+        <h3>Department</h3>
+        <p>Allocated to the bar, kitchen, or front desk — each with its own running balance and reorder thresholds.</p>
+      </div>
+      <div class="tier">
+        <div class="eyebrow">Tier 3</div>
+        <h3>Staff member</h3>
+        <p>Assigned to whoever's on shift — so a shortfall at the till traces back to a person, not a shrug.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="modules">
+    <div class="section-head">
+      <div class="eyebrow">What's inside</div>
+      <h2>One platform, the whole back office</h2>
+      <p>Nine modules that talk to each other, so a sale in the bar and a stay in room 214 hit the same books.</p>
+    </div>
+    <div class="modgrid">
+      <div class="modcard">
+        <div class="no">01</div>
+        <h3>Inventory</h3>
+        <p>Catalog, categories, suppliers, reorder levels — with a full movement log behind every count.</p>
+      </div>
+      <div class="modcard">
+        <div class="no">02</div>
+        <h3>Procurement</h3>
+        <p>Purchase orders and goods receipts that reconcile deliveries against what was actually ordered.</p>
+      </div>
+      <div class="modcard">
+        <div class="no">03</div>
+        <h3>Transfers</h3>
+        <p>Move stock between branches with a shipping and receiving trail — nothing vanishes in transit.</p>
+      </div>
+      <div class="modcard">
+        <div class="no">04</div>
+        <h3>Point of sale</h3>
+        <p>Cart-based checkout with recipe deduction, so a cocktail sold debits every ingredient behind it.</p>
+      </div>
+      <div class="modcard">
+        <div class="no">05</div>
+        <h3>Reservations</h3>
+        <p>Rooms, bookings, check-in/out, and guest folios — billing tied to the same inventory system.</p>
+      </div>
+      <div class="modcard">
+        <div class="no">06</div>
+        <h3>Housekeeping</h3>
+        <p>A live room-status board so front desk and housekeeping are always looking at the same truth.</p>
+      </div>
+      <div class="modcard">
+        <div class="no">07</div>
+        <h3>Item requests</h3>
+        <p>Staff request stock, managers approve — with comments and a rejection trail, not a hallway conversation.</p>
+      </div>
+      <div class="modcard">
+        <div class="no">08</div>
+        <h3>Reporting</h3>
+        <p>Sales, yield variance, fulfillment, and audit reports — exportable to Excel or a printable PDF.</p>
+      </div>
+      <div class="modcard">
+        <div class="no">09</div>
+        <h3>Roles &amp; access</h3>
+        <p>Admin, manager, seller, front desk, and staff roles — everyone sees exactly their part of the operation.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="metrics">
+      <div class="metric">
+        <div class="num">13</div>
+        <div class="label">movement types logged, from allocation to void</div>
+      </div>
+      <div class="metric">
+        <div class="num">3</div>
+        <div class="label">stock tiers — branch, department, staff</div>
+      </div>
+      <div class="metric">
+        <div class="num">5</div>
+        <div class="label">role-based access levels out of the box</div>
+      </div>
+      <div class="metric">
+        <div class="num">1</div>
+        <div class="label">ledger, shared by the bar, the kitchen, and the front desk</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="section-head">
+      <div class="eyebrow">Why StockPilot</div>
+      <h2>Built for the property that runs on more than one system today</h2>
+      <p>Most hotels and bars stitch together a POS, a spreadsheet, and a paper requisition pad. StockPilot replaces the stitching.</p>
+    </div>
+    <div class="benefits">
+      <div class="benefit">
+        <h3>Stock and sales share one truth</h3>
+        <p>A drink sold at the bar and a case received at the loading dock update the same numbers — no end-of-week reconciliation between systems that don't talk.</p>
+      </div>
+      <div class="benefit">
+        <h3>Shrinkage has a paper trail</h3>
+        <p>Every allocation, transfer, and adjustment is logged with who and when, so a missing case is a question with an answer, not a mystery.</p>
+      </div>
+      <div class="benefit">
+        <h3>Rooms and stock, one login</h3>
+        <p>Reservations and folios sit next to inventory instead of in a separate PMS — front desk and back-of-house work from the same system.</p>
+      </div>
+      <div class="benefit">
+        <h3>Roles keep people in their lane</h3>
+        <p>A seller sees the till. A manager sees the branch. An admin sees everything. Nobody needs more access than their job requires.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="ctaband">
+      <div>
+        <h2>Bring StockPilot to your property</h2>
+        <p>Book a 20-minute walkthrough with your own stock list, your own bar menu, your own rooms.</p>
+      </div>
+      <a class="cta primary" href="mailto:atonujekemena@gmail.com?subject=StockPilot%20walkthrough">atonujekemena@gmail.com</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <div>© 2026 StockPilot. Built for hospitality operations.</div>
+  <div>Storeroom to till to folio — one ledger.</div>
+</footer>
+
+<script>
+  (function () {
+    var items = [
+      ["18:42", "House Margarita", "Bar → Sale", "-1", "out"],
+      ["18:41", "Tequila Blanco 750ml", "Storeroom → Bar", "-1", "out"],
+      ["18:39", "Jollof Rice Plate", "Kitchen → Sale", "-3", "out"],
+      ["18:37", "Basmati Rice 5kg", "Storeroom → Kitchen", "-2", "out"],
+      ["18:33", "Towels, bath", "Housekeeping cart 04", "+12", "in"],
+      ["18:29", "Prosecco 750ml", "Front desk → Room 214", "-1", "out"],
+      ["18:24", "Chicken Breast 1kg", "Delivery → Storeroom", "+40", "in"],
+      ["18:20", "Lime, fresh", "Storeroom → Bar", "-6", "out"],
+      ["18:15", "Bath robe, guest", "Room 108 → Laundry", "-1", "out"],
+      ["18:09", "Craft Lager 330ml", "Storeroom → Bar", "-24", "out"],
+      ["18:02", "Jollof Rice Plate", "Kitchen → Sale", "-2", "out"],
+      ["17:58", "Room key, spare", "Front desk → Room 302", "-1", "out"]
+    ];
+
+    function row(r) {
+      return '<div class="row">' +
+        '<span class="t">' + r[0] + '</span>' +
+        '<span class="item">' + r[1] + '</span>' +
+        '<span class="path">' + r[2] + '</span>' +
+        '<span class="qty ' + r[4] + '">' + r[3] + '</span>' +
+        '</div>';
+    }
+
+    var html = items.map(row).join("") + items.map(row).join("");
+    document.getElementById("ledgerTrack").innerHTML = html;
+  })();
+</script>
+</body>
+</html>
