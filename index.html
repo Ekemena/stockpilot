@@ -32,6 +32,9 @@
     --rule: rgba(20, 36, 32, 0.14);
     --shadow: rgba(20, 36, 32, 0.10);
     --radius: 3px;
+    --band-bg: #142420;
+    --band-fg: #f4f1e6;
+    --band-fg-soft: rgba(244, 241, 230, 0.72);
   }
 
   :root[data-theme="dark"] {
@@ -45,6 +48,9 @@
     --wine: #d17a71;
     --rule: rgba(238, 241, 230, 0.14);
     --shadow: rgba(0, 0, 0, 0.35);
+    --band-bg: #16241f;
+    --band-fg: #f4f1e6;
+    --band-fg-soft: rgba(244, 241, 230, 0.72);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -59,6 +65,9 @@
       --wine: #d17a71;
       --rule: rgba(238, 241, 230, 0.14);
       --shadow: rgba(0, 0, 0, 0.35);
+      --band-bg: #16241f;
+      --band-fg: #f4f1e6;
+      --band-fg-soft: rgba(244, 241, 230, 0.72);
     }
   }
 
@@ -443,8 +452,8 @@
   }
 
   .ctaband {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--band-bg);
+    color: var(--band-fg);
     border-radius: var(--radius);
     padding: clamp(36px, 6vw, 56px);
     display: flex;
@@ -455,17 +464,36 @@
   }
 
   :root[data-theme="dark"] .ctaband {
-    background: var(--paper-dim);
     border: 1px solid var(--rule);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .ctaband { background: var(--paper-dim); border: 1px solid var(--rule); }
+    :root:not([data-theme="light"]) .ctaband { border: 1px solid var(--rule); }
   }
 
-  .ctaband h2 { color: var(--paper); margin: 0 0 8px; max-width: 22ch; }
-  .ctaband p { color: rgba(238, 241, 230, 0.72); margin: 0; max-width: 38ch; font-size: 0.94rem; }
-  :root[data-theme="dark"] .ctaband p { color: rgba(238, 241, 230, 0.72); }
+  .ctaband h2 { color: var(--band-fg); margin: 0 0 8px; max-width: 22ch; }
+  .ctaband p { color: var(--band-fg-soft); margin: 0; max-width: 38ch; font-size: 0.94rem; }
+
+  .ctaband .contacts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .ctaband .phone {
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--band-fg);
+  }
+  .ctaband .phone .mono { color: var(--band-fg-soft); font-weight: 400; margin-right: 2px; }
+  .ctaband .phone:hover { color: var(--brass); }
+
   .ctaband .cta.primary { background: var(--brass); }
+
+  @media (max-width: 560px) {
+    .ctaband .contacts { align-items: flex-start; }
+  }
 
   footer {
     padding: 32px 0 48px;
@@ -648,7 +676,10 @@
         <h2>Bring StockPilot to your property</h2>
         <p>Book a 20-minute walkthrough with your own stock list, your own bar menu, your own rooms.</p>
       </div>
-      <a class="cta primary" href="mailto:atonujekemena@gmail.com?subject=StockPilot%20walkthrough">atonujekemena@gmail.com</a>
+      <div class="contacts">
+        <a class="cta primary" href="mailto:atonujekemena@gmail.com?subject=StockPilot%20walkthrough">atonujekemena@gmail.com</a>
+        <a class="phone" href="tel:+2347061953284"><span class="mono">Call</span> +234 706 195 3284</a>
+      </div>
     </div>
   </section>
 
